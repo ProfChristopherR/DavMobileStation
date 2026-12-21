@@ -1,0 +1,104 @@
+{
+  ".github/workflows/daily_forecast.yml": {
+    "mtime": 1792513315.7220597,
+    "seen": 1797535359.0024626,
+    "ast_hash": "94716db865ef814b990ed226eb675feb",
+    "semantic_hash": ""
+  },
+  "fusion360_escudo_solar_bme280.py": {
+    "mtime": 1794571978.1206613,
+    "seen": 1797535359.0024772,
+    "ast_hash": "4739f100aca33f4cf2202c0215106c14",
+    "semantic_hash": ""
+  },
+  "generar_escudo_solar_bme280.py": {
+    "mtime": 1794578899.05788,
+    "seen": 1797535359.0024853,
+    "ast_hash": "ea7983fa14153168f4ad5156391667c5",
+    "semantic_hash": ""
+  },
+  "pronostico/actualizar_pronosticos.py": {
+    "mtime": 1792513315.7291596,
+    "seen": 1797535359.00249,
+    "ast_hash": "879ef508b750d4fe848f7e349e722b33",
+    "semantic_hash": ""
+  },
+  "pronostico/check_env.py": {
+    "mtime": 1792513315.7291596,
+    "seen": 1797535359.0024948,
+    "ast_hash": "add6f65256f4f25296acc081004b6c53",
+    "semantic_hash": ""
+  },
+  "pronostico/pronostico_chronos.py": {
+    "mtime": 1792505036.2705753,
+    "seen": 1797535359.0024984,
+    "ast_hash": "7593461445a74ff2ebcda7ba0badaa6a",
+    "semantic_hash": ""
+  },
+  "MASTER.md": {
+    "mtime": 1794968592.6068976,
+    "seen": 1797535359.0025024,
+    "ast_hash": "b5333a37fe860f66954c3b2713d929d6",
+    "semantic_hash": ""
+  },
+  "PLAN_dav_mobile_v5.md": {
+    "mtime": 1794921641.7370107,
+    "seen": 1797535359.0025058,
+    "ast_hash": "9bd533794032d422d7d54857f81dbf22",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1792513315.7240674,
+    "seen": 1797535359.0025094,
+    "ast_hash": "c47020aba321c0bda52a3f7dc4bf765a",
+    "semantic_hash": ""
+  },
+  "especificaci_n_cad_escudo_solar_bme280_fusion_360_mcp.md": {
+    "mtime": 1794571139.7302723,
+    "seen": 1797535359.002513,
+    "ast_hash": "25377cf0e0afd675d8353e778a751df9",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1794968804.2764206,
+    "seen": 1797535359.0025165,
+    "ast_hash": "718126f44e4b3e80b557a9b561ee1c2b",
+    "semantic_hash": ""
+  },
+  "pronostico/README.md": {
+    "mtime": 1791996833.848211,
+    "seen": 1797535359.0025206,
+    "ast_hash": "8fdfed3bb0ecd48f332769097e22dba7",
+    "semantic_hash": ""
+  },
+  "pronostico/historico/readme.md": {
+    "mtime": 1792513316.019706,
+    "seen": 1797535359.0025244,
+    "ast_hash": "81051bcc2cf1bedf378224b0a93e2877",
+    "semantic_hash": ""
+  },
+  "pronostico/requirements.txt": {
+    "mtime": 1791996762.2626998,
+    "seen": 1797535359.0025282,
+    "ast_hash": "3be2d98fb02b306d35ba07b97cd9a5ce",
+    "semantic_hash": ""
+  },
+  "Guia_DAV_Mobile_v5.pdf": {
+    "mtime": 1797535470.4414184,
+    "seen": 1797535484.3981593,
+    "ast_hash": "22736e781dfbe40f4600f288c71ff58f",
+    "semantic_hash": ""
+  },
+  "logo.png": {
+    "mtime": 1792513315.7253437,
+    "seen": 1797535359.0025353,
+    "ast_hash": "55aa34015f3a9f2501a43645ae9b6d79",
+    "semantic_hash": ""
+  },
+  "logo2.png": {
+    "mtime": 1792513315.7278638,
+    "seen": 1797535359.0025387,
+    "ast_hash": "2c1f20daae2be9a51fd0f5b9142592a7",
+    "semantic_hash": ""
+  }
+}

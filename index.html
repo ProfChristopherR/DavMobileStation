@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DAV Mobile Station v5.0 | GeoGo — Liceo San Nicolás</title>
+    <title>DAV Mobile Station v0.5 | GeoGo — Liceo San Nicolás</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
@@ -185,8 +185,49 @@
             transition: transform 0.55s var(--spring-ease), background-color 0.35s ease, box-shadow 0.35s ease;
         }
 
-        .section-transition {
-            transition: opacity 0.38s ease, transform 0.38s var(--spring-ease);
+        .animate-fast {
+            --animate-duration: 0.35s;
+        }
+
+        /* Tooltip informativo al mantener el cursor (~1.8 s) o tocar en movil */
+        [data-tip] {
+            cursor: help;
+            border-bottom: 1px dotted rgba(148, 163, 184, 0.45);
+            display: inline-block;
+        }
+
+        #info-tooltip {
+            position: fixed;
+            z-index: 9999;
+            max-width: 260px;
+            padding: 10px 13px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow: 0 12px 30px rgba(2, 6, 23, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            font-size: 12px;
+            line-height: 1.45;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(6px) scale(0.97);
+            transition: opacity 0.22s ease, transform 0.22s var(--spring-ease);
+        }
+
+        #info-tooltip.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        #info-tooltip strong {
+            display: block;
+            color: #38bdf8;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 3px;
         }
     </style>
 </head>
@@ -215,7 +256,7 @@
                         </span>
                     </div>
                     <h1 class="text-2xl md:text-3xl font-black tracking-tight text-white">
-                        DAV Mobile Station <span class="text-gradient">v5.0</span>
+                        DAV Mobile Station <span class="text-gradient">v0.5</span>
                     </h1>
                     <p class="text-xs text-slate-400 mt-0.5">
                         Telemetría Portátil de Microclimas para Control y Estimación Agrícola en Tiempo Real
@@ -245,7 +286,7 @@
                     <span>☀</span> <span>Microclima</span>
                 </button>
                 <button type="button" class="glass-tab-btn" data-view="orientacion" onclick="switchMainView('orientacion', this)">
-                    <span>🧭</span> <span>Orientación GY-9250</span>
+                    <span>🧭</span> <span>Orientación</span>
                 </button>
                 <button type="button" class="glass-tab-btn" data-view="historial" onclick="switchMainView('historial', this)">
                     <span>📈</span> <span>Tendencias</span>
@@ -262,14 +303,14 @@
         <!-- =====================================================================
              BANDA DE DIAGNÓSTICO AGRÍCOLA DE MICROCLIMA
              ===================================================================== -->
-        <section id="sec-agro" class="spatial-card p-4 md:p-5 animate__animated animate__fadeIn">
+        <section id="sec-agro" class="spatial-card p-4 md:p-5 animate__animated animate__fadeInUp animate-fast">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                 <div class="neo-inset p-3.5 flex items-center gap-3.5">
                     <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-lg" id="agro-frost-icon">
                         🌱
                     </div>
                     <div>
-                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Estado Térmico de Cultivo</p>
+                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold" data-tip-title="Estado Térmico de Cultivo" data-tip="Evalúa la temperatura actual en el predio para alertar sobre heladas (≤ 2.5 °C), frío intenso (≤ 6 °C) o estrés por calor (≥ 32 °C).">Estado Térmico de Cultivo</p>
                         <p class="text-sm font-bold text-slate-100" id="agro-frost-text">Evaluando microclima...</p>
                     </div>
                 </div>
@@ -279,7 +320,7 @@
                         💨
                     </div>
                     <div>
-                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Ventana de Aplicación / Riego</p>
+                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold" data-tip-title="Ventana de Aplicación" data-tip="Recomendación según la fuerza del viento. Bajo 12 km/h hay baja deriva para pulverizar; sobre 20 km/h conviene posponer la aplicación.">Ventana de Aplicación / Riego</p>
                         <p class="text-sm font-bold text-slate-100" id="agro-spray-text">Esperando lectura de viento...</p>
                     </div>
                 </div>
@@ -289,7 +330,7 @@
                         📐
                     </div>
                     <div>
-                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Estabilidad de Estación (GY-9250)</p>
+                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold" data-tip-title="Estabilidad de Estación" data-tip="Verifica si el mástil está derecho (cerca de 0° en X e Y). Si se inclina mucho, la medición de viento y protección solar pierden precisión.">Estabilidad de Estación</p>
                         <p class="text-sm font-bold text-slate-100" id="agro-level-text">Esperando telemetría de ejes...</p>
                     </div>
                 </div>
@@ -299,12 +340,12 @@
         <!-- =====================================================================
              SECCIÓN 1: TELEMETRÍA METEOROLÓGICA EN TIEMPO REAL (4 CARDS)
              ===================================================================== -->
-        <section id="sec-clima" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate__animated animate__fadeIn">
+        <section id="sec-clima" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate__animated animate__fadeInUp animate-fast">
             <!-- Velocidad del Viento -->
             <div class="spatial-card p-6 flex flex-col items-center justify-between min-h-[290px]">
                 <div class="w-full flex items-center justify-between">
                     <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-xs">Velocidad Viento</h4>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/20 font-mono-num">Anemómetro</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/20 font-mono-num">Viento</span>
                 </div>
                 <div id="wind-val-text" class="text-3xl font-black text-sky-400 mt-2 font-mono-num">-- km/h</div>
                 <div id="gauge-wind" class="w-full h-48 -my-2"></div>
@@ -315,7 +356,7 @@
             <div class="spatial-card p-6 flex flex-col justify-between min-h-[290px]">
                 <div class="w-full flex items-center justify-between">
                     <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-xs">Temperatura Aire</h4>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-400/20 font-mono-num">BME280</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-400/20 font-mono-num">Térmica</span>
                 </div>
                 <div class="my-auto text-center py-4">
                     <div id="temp-val" class="text-6xl font-black tracking-tight text-white font-mono-num">--°C</div>
@@ -336,14 +377,14 @@
             <!-- Humedad Relativa -->
             <div class="spatial-card p-6 flex flex-col justify-between min-h-[290px]">
                 <div class="w-full flex items-center justify-between">
-                    <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-xs">Humedad Relativa</h4>
+                    <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-xs" data-tip-title="Humedad Relativa" data-tip="Porcentaje de vapor de agua presente en el aire respecto al máximo que puede contener a la temperatura actual.">Humedad Relativa</h4>
                     <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/20 font-mono-num">Higrometría</span>
                 </div>
                 <div class="my-auto text-center py-4">
                     <div id="hum-val" class="text-6xl font-black text-sky-400 tracking-tight font-mono-num">--%</div>
                 </div>
                 <div class="neo-inset p-3 rounded-2xl flex items-center justify-between">
-                    <span class="text-xs text-slate-400">Punto de Rocío</span>
+                    <span class="text-xs text-slate-400" data-tip-title="Punto de Rocío" data-tip="Temperatura a la cual el vapor de agua se condensa y forma rocío o escarcha sobre las hojas. Si se acerca a la temperatura actual, aumenta la humedad foliar y el riesgo de hongos.">Punto de Rocío</span>
                     <span class="text-sm font-bold text-slate-100 font-mono-num"><span id="dew-val">--</span> °C</span>
                 </div>
             </div>
@@ -351,11 +392,11 @@
             <!-- Presión Barométrica -->
             <div class="spatial-card p-6 flex flex-col justify-between min-h-[290px]">
                 <div class="w-full flex items-center justify-between">
-                    <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-xs">Presión Barométrica</h4>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-400/20 font-mono-num">SPI</span>
+                    <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-xs" data-tip-title="Presión Barométrica" data-tip="Peso que ejerce el aire sobre el lugar (en hectopascales, hPa). Una caída rápida suele anticipar frentes de viento o lluvia.">Presión Barométrica</h4>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-400/20 font-mono-num">Barometría</span>
                 </div>
                 <div class="my-auto text-center py-3">
-                    <div id="press-val" class="text-4xl md:text-5xl font-black text-violet-400 tracking-tight font-mono-num">-- hPa</div>
+                    <div id="press-val" class="text-3xl xl:text-4xl font-black text-violet-400 tracking-tight font-mono-num whitespace-nowrap">-- hPa</div>
                     <div class="w-full neo-inset rounded-full h-3 p-0.5 overflow-hidden mt-5">
                         <div id="press-bar" class="bg-gradient-to-r from-indigo-500 to-violet-400 h-full rounded-full transition-all duration-1000" style="width: 50%"></div>
                     </div>
@@ -365,7 +406,7 @@
                         <span id="press-trend-icon" class="text-violet-400">●</span>
                         <span id="press-trend-text" class="text-slate-300 font-medium">Estable</span>
                     </div>
-                    <span class="text-slate-400 font-mono-num"><span id="press-trend-diff">--</span> hPa/3h</span>
+                    <span class="text-slate-400 font-mono-num" data-tip-title="Tendencia (hPa/3h)" data-tip="Cuánto subió o bajó la presión en las últimas 3 horas. Bajas de -2.5 hPa o más suelen avisar un cambio brusco del tiempo."><span id="press-trend-diff">--</span> hPa/3h</span>
                 </div>
             </div>
         </section>
@@ -373,12 +414,12 @@
         <!-- =====================================================================
              SECCIÓN 2: NUEVO MÓDULO ESPACIAL GY-9250 (BRÚJULA + INCLINACIÓN)
              ===================================================================== -->
-        <section id="sec-orientacion" class="grid grid-cols-1 lg:grid-cols-2 gap-6 animate__animated animate__fadeInUp">
+        <section id="sec-orientacion" class="grid grid-cols-1 lg:grid-cols-2 gap-6 animate__animated animate__fadeInUp animate-fast">
             <!-- Card 1: Brújula Magnética y Rumbo -->
             <div class="spatial-card p-6 md:p-7 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Magnetómetro AK8963 • GY-9250</span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Brújula</span>
                         <h3 class="text-xl font-bold text-white mt-0.5">Brújula Espacial y Rumbo</h3>
                     </div>
                     <span id="cardinal-badge" class="neo-pill-badge px-4 py-1.5 rounded-full text-xs font-extrabold tracking-widest text-emerald-300 uppercase">
@@ -413,7 +454,7 @@
                     <!-- Lectura Digital de Rumbo -->
                     <div class="flex flex-col justify-center space-y-4 text-center sm:text-left">
                         <div class="neo-inset p-4 rounded-2xl">
-                            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Acimut Magnético</p>
+                            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold" data-tip-title="Acimut Magnético" data-tip="Ángulo en grados (0°–359°) medido respecto al Norte magnético: 0° es Norte, 90° Este, 180° Sur y 270° Oeste.">Acimut Magnético</p>
                             <div class="flex items-baseline justify-center sm:justify-start gap-2 mt-1">
                                 <span id="rumbo-val" class="text-5xl font-black text-white font-mono-num">---°</span>
                                 <span id="rumbo-cardinal-inline" class="text-lg font-bold text-emerald-400">SIN DATOS</span>
@@ -430,7 +471,7 @@
             <div class="spatial-card p-6 md:p-7 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Acelerómetro 3 Ejes • GY-9250</span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Nivelación</span>
                         <h3 class="text-xl font-bold text-white mt-0.5">Nivelación del Mástil (Pitch & Roll)</h3>
                     </div>
                     <span id="level-status-badge" class="neo-pill-badge px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-300">
@@ -459,7 +500,7 @@
                     <div class="space-y-4">
                         <div class="neo-inset p-3.5 rounded-2xl">
                             <div class="flex justify-between items-center mb-1.5">
-                                <span class="text-xs font-semibold text-slate-300">Inclinación X (Pitch)</span>
+                                <span class="text-xs font-semibold text-slate-300" data-tip-title="Inclinación X (Pitch)" data-tip="Inclinación del mástil hacia adelante o atrás en grados. Lo ideal es mantenerlo lo más cercano posible a 0°.">Inclinación X (Pitch)</span>
                                 <span id="pitch-val" class="text-lg font-black text-sky-400 font-mono-num">--°</span>
                             </div>
                             <div class="w-full bg-slate-900/90 rounded-full h-2 overflow-hidden relative">
@@ -469,7 +510,7 @@
 
                         <div class="neo-inset p-3.5 rounded-2xl">
                             <div class="flex justify-between items-center mb-1.5">
-                                <span class="text-xs font-semibold text-slate-300">Inclinación Y (Roll)</span>
+                                <span class="text-xs font-semibold text-slate-300" data-tip-title="Inclinación Y (Roll)" data-tip="Inclinación lateral del mástil (izquierda o derecha) en grados. Lo ideal es mantenerlo cerca de 0°.">Inclinación Y (Roll)</span>
                                 <span id="roll-val" class="text-lg font-black text-indigo-400 font-mono-num">--°</span>
                             </div>
                             <div class="w-full bg-slate-900/90 rounded-full h-2 overflow-hidden relative">
@@ -488,7 +529,7 @@
         <!-- =====================================================================
              SECCIÓN 3: TENDENCIAS HISTÓRICAS CON GLASSY TABS V7
              ===================================================================== -->
-        <section id="sec-historial" class="spatial-card p-5 md:p-8 animate__animated animate__fadeInUp">
+        <section id="sec-historial" class="spatial-card p-5 md:p-8 animate__animated animate__fadeInUp animate-fast">
             <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Serie Temporal de Predio</span>
@@ -529,7 +570,7 @@
         <!-- =====================================================================
              SECCIÓN 4: PRONÓSTICO DEL TIEMPO LOCAL
              ===================================================================== -->
-        <section id="sec-pronostico" class="animate__animated animate__fadeInUp">
+        <section id="sec-pronostico" class="animate__animated animate__fadeInUp animate-fast">
             <div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest text-violet-400">Estimación Predictiva Local</span>
@@ -566,6 +607,9 @@
         Liceo Bicentenario de Excelencia Polivalente San Nicolás • <span id="current-year">2026</span> • Construido por GeoGo (Área Premilitar)
     </footer>
 
+    <!-- Popup informativo reutilizable -->
+    <div id="info-tooltip" role="tooltip"></div>
+
     <script>
         document.getElementById('current-year').textContent = new Date().getFullYear();
 
@@ -593,10 +637,25 @@
             if (histActive) moveGlassPill('history-tabs-track', 'history-tabs-pill', histActive);
         }
 
+        let currentMainView = 'all';
+        let viewSwitchToken = 0;
+
+        const sectionAnimMap = {
+            agro:        { in: 'animate__fadeInUp', out: 'animate__fadeOutDown' },
+            clima:       { in: 'animate__fadeInUp', out: 'animate__fadeOutDown' },
+            orientacion: { in: 'animate__fadeInUp', out: 'animate__fadeOutDown' },
+            historial:   { in: 'animate__fadeInUp', out: 'animate__fadeOutDown' },
+            pronostico:  { in: 'animate__fadeInUp', out: 'animate__fadeOutDown' }
+        };
+
         function switchMainView(view, btnEl) {
             document.querySelectorAll('#main-nav-track .glass-tab-btn').forEach(b => b.classList.remove('active'));
             btnEl.classList.add('active');
             moveGlassPill('main-nav-track', 'main-nav-pill', btnEl);
+
+            if (view === currentMainView) return;
+            currentMainView = view;
+            const myToken = ++viewSwitchToken;
 
             const sections = {
                 agro: document.getElementById('sec-agro'),
@@ -606,20 +665,37 @@
                 pronostico: document.getElementById('sec-pronostico')
             };
 
+            // 1. Animacion de cierre (inversa exacta: fadeOut / fadeOutDown) en las secciones visibles
             Object.entries(sections).forEach(([key, el]) => {
-                if (!el) return;
-                if (view === 'all' || view === key || (view === 'clima' && key === 'agro')) {
-                    el.style.display = '';
-                } else {
-                    el.style.display = 'none';
-                }
+                if (!el || el.style.display === 'none') return;
+                const anim = sectionAnimMap[key];
+                el.classList.remove(anim.in, anim.out);
+                void el.offsetWidth;
+                el.classList.add(anim.out);
             });
 
+            // 2. Al terminar el cierre, ocultar las anteriores y abrir las nuevas con fadeIn / fadeInUp
             setTimeout(() => {
+                if (myToken !== viewSwitchToken) return;
+
+                Object.entries(sections).forEach(([key, el]) => {
+                    if (!el) return;
+                    const anim = sectionAnimMap[key];
+                    const shouldShow = (view === 'all' || view === key || (view === 'clima' && key === 'agro'));
+                    el.classList.remove(anim.in, anim.out);
+                    if (shouldShow) {
+                        el.style.display = '';
+                        void el.offsetWidth;
+                        el.classList.add(anim.in);
+                    } else {
+                        el.style.display = 'none';
+                    }
+                });
+
                 windGauge.resize();
                 historyChart.resize();
                 initAllGlassTabs();
-            }, 60);
+            }, 340);
         }
 
         function selectHistoryTab(campo, btnEl) {
@@ -769,7 +845,7 @@
                     levelText.className = 'text-sm font-bold text-red-400';
                 }
             } else {
-                levelText.textContent = 'Esperando datos del sensor GY-9250...';
+                levelText.textContent = 'Esperando datos de orientación...';
                 levelText.className = 'text-sm font-bold text-slate-400';
             }
         }
@@ -842,7 +918,7 @@
             } else {
                 pitchVal.textContent = `--°`;
                 rollVal.textContent = `--°`;
-                levelBadge.textContent = 'Sin datos GY-9250';
+                levelBadge.textContent = 'Sin datos';
             }
         }
 
@@ -1175,6 +1251,60 @@
             historyChart.resize();
             initAllGlassTabs();
         });
+
+        // =========================================================================
+        // TOOLTIP INFORMATIVO (Retardo de 1.8 s con mouse o toque en móvil)
+        // =========================================================================
+        (function initTooltips() {
+            const tipBox = document.getElementById('info-tooltip');
+            let tipTimer = null;
+            let activeEl = null;
+
+            function showTip(el) {
+                const title = el.getAttribute('data-tip-title') || '';
+                const text = el.getAttribute('data-tip') || '';
+                if (!text) return;
+
+                tipBox.innerHTML = (title ? `<strong>${title}</strong>` : '') + text;
+                tipBox.classList.add('visible');
+
+                const rect = el.getBoundingClientRect();
+                const boxRect = tipBox.getBoundingClientRect();
+                let left = rect.left + rect.width / 2 - boxRect.width / 2;
+                let top = rect.top - boxRect.height - 10;
+
+                if (left < 12) left = 12;
+                if (left + boxRect.width > window.innerWidth - 12) left = window.innerWidth - boxRect.width - 12;
+                if (top < 12) top = rect.bottom + 10;
+
+                tipBox.style.left = `${left}px`;
+                tipBox.style.top = `${top}px`;
+                activeEl = el;
+            }
+
+            function hideTip() {
+                clearTimeout(tipTimer);
+                tipTimer = null;
+                tipBox.classList.remove('visible');
+                activeEl = null;
+            }
+
+            document.querySelectorAll('[data-tip]').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    clearTimeout(tipTimer);
+                    tipTimer = setTimeout(() => showTip(el), 1800);
+                });
+                el.addEventListener('mouseleave', hideTip);
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (activeEl === el) hideTip();
+                    else showTip(el);
+                });
+            });
+
+            document.addEventListener('click', hideTip);
+            window.addEventListener('scroll', hideTip, { passive: true });
+        })();
     </script>
 </body>
 
