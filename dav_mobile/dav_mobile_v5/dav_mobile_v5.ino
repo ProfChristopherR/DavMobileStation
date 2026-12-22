@@ -13,7 +13,7 @@
 #include <time.h>
 
 // =============================================================================
-// SISTEMA DAV MOBILE V0.5.1.3 — ESTACION METEOROLOGICA PORTATIL
+// SISTEMA DAV MOBILE V0.5.1.4 — ESTACION METEOROLOGICA PORTATIL
 // Liceo Bicentenario de Excelencia Polivalente San Nicolas
 // Sensores: BME280 en SPI (Principal: Temp/Hum/Presion) + DHT22 (Respaldo
 // Temp/Hum) + Anemometro + MPU-9250 Hardware: LCD en I2C0 (21/22) | MPU-9250 en
@@ -1166,7 +1166,7 @@ void bienvenidaImpacto() {
   lcd.setCursor(0, 0);
   lcd.print("DAV Mobile");
   lcd.setCursor(0, 1);
-  lcd.print("Station v0.5.1.3");
+  lcd.print("Station v0.5.1.4");
   delay(1500);
   lcd.clear();
   lcd.setCursor(0, 0);
@@ -1183,7 +1183,7 @@ void setup() {
   Serial.begin(115200);
   delay(400);
   Serial.println("\n\n=================================================");
-  Serial.println("  DAV MOBILE V0.5.1.3 (LCD | MPU6050+QMC5883P | BME SPI)");
+  Serial.println("  DAV MOBILE V0.5.1.4 (LCD | MPU6050+QMC5883P | BME SPI)");
   Serial.println("=================================================");
 
   pinMode(LED_STATUS, OUTPUT);

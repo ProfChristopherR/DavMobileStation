@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DAV Mobile Station v0.5.1.3 | GeoGo — Liceo San Nicolás</title>
+    <title>DAV Mobile Station v0.5.1.4 | GeoGo — Liceo San Nicolás</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
@@ -256,7 +256,7 @@
                         </span>
                     </div>
                     <h1 class="text-2xl md:text-3xl font-black tracking-tight text-white">
-                        DAV Mobile Station <span class="text-gradient">v0.5.1.3</span>
+                        DAV Mobile Station <span class="text-gradient">v0.5.1.4</span>
                     </h1>
                     <p class="text-xs text-slate-400 mt-0.5">
                         Telemetría Portátil de Microclimas para Control y Estimación Agrícola en Tiempo Real
@@ -766,10 +766,10 @@
         }
         setInterval(updateStatusUI, 1000);
 
-        // Fecha inicial de registros
+        // Fecha inicial de registros (ignorando valores corruptos o epoch 0)
         async function fetchFirstDate() {
             try {
-                const params = "?where=1%3D1&outFields=fecha_lectura&orderByFields=fecha_lectura+ASC&resultRecordCount=1&f=pjson";
+                const params = "?where=" + encodeURIComponent("fecha_lectura >= timestamp '2024-01-01 00:00:00'") + "&outFields=fecha_lectura&orderByFields=fecha_lectura+ASC&resultRecordCount=1&f=pjson";
                 const response = await fetch(ARCGIS_URL + params);
                 const data = await response.json();
 
@@ -1013,8 +1013,8 @@
             lastTendencyCheck = now;
 
             try {
-                const threeHoursAgo = currentTimestamp - (3 * 3600 * 1000);
-                const params = `?where=fecha_lectura%3C%3D${threeHoursAgo}&outFields=presion,fecha_lectura&orderByFields=fecha_lectura+DESC&resultRecordCount=1&f=pjson`;
+                const threeHoursAgo = formatArcGisUtc(new Date(currentTimestamp - (3 * 3600 * 1000)));
+                const params = `?where=${encodeURIComponent(`fecha_lectura <= timestamp '${threeHoursAgo}'`)}&outFields=presion,fecha_lectura&orderByFields=fecha_lectura+DESC&resultRecordCount=1&f=pjson`;
                 const res = await fetch(ARCGIS_URL + params);
                 const d = await res.json();
                 const diffEl = document.getElementById('press-trend-diff');
@@ -1056,31 +1056,69 @@
         }
 
         // =========================================================================
-        // HISTÓRICOS
+        // HISTÓRICOS (con paginacion completa de ArcGIS y hora local)
         // =========================================================================
         let currentHistoryField = 'temperatura';
-        document.getElementById('history-date').valueAsDate = new Date();
+        let historyRequestToken = 0;
+
+        // Fecha local actual YYYY-MM-DD (evita desfase UTC entre 21:00 y 23:59)
+        (function setLocalToday() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            document.getElementById('history-date').value = `${yyyy}-${mm}-${dd}`;
+        })();
+
+        function formatArcGisUtc(dateObj) {
+            const yyyy = dateObj.getUTCFullYear();
+            const mm = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getUTCDate()).padStart(2, '0');
+            const hh = String(dateObj.getUTCHours()).padStart(2, '0');
+            const mi = String(dateObj.getUTCMinutes()).padStart(2, '0');
+            const ss = String(dateObj.getUTCSeconds()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+        }
 
         async function updateHistory(campo) {
             currentHistoryField = campo;
+            const myToken = ++historyRequestToken;
 
             const dateInput = document.getElementById('history-date').value;
-            let dateFilter = "1=1";
+            let dateFilter = "fecha_lectura >= timestamp '2024-01-01 00:00:00'";
 
             if (dateInput) {
-                const dateParts = dateInput.split('-');
-                const startDateStr = `${dateParts[0]}-${dateParts[1]}-${dateParts[2]} 00:00:00`;
-                const endDateStr = `${dateParts[0]}-${dateParts[1]}-${dateParts[2]} 23:59:59`;
-                dateFilter = `fecha_lectura >= '${startDateStr}' AND fecha_lectura <= '${endDateStr}'`;
+                const [y, m, d] = dateInput.split('-').map(Number);
+                // Rango 00:00:00 a 23:59:59 en hora LOCAL convertido a UTC para ArcGIS
+                const startLocal = new Date(y, m - 1, d, 0, 0, 0, 0);
+                const endLocal   = new Date(y, m - 1, d, 23, 59, 59, 999);
+                const startUtcStr = formatArcGisUtc(startLocal);
+                const endUtcStr   = formatArcGisUtc(endLocal);
+                dateFilter = `fecha_lectura >= timestamp '${startUtcStr}' AND fecha_lectura <= timestamp '${endUtcStr}'`;
             }
 
-            const params = `?where=${encodeURIComponent(dateFilter)}&outFields=fecha_lectura,${campo}&orderByFields=fecha_lectura+ASC&f=pjson`;
-
             try {
-                const response = await fetch(ARCGIS_URL + params);
-                const data = await response.json();
+                // Paginar para superar el limite maxRecordCount (2000) de ArcGIS Online
+                const pageSize = 2000;
+                const maxPages = 15; // hasta 30.000 puntos (~41h a 5s)
+                let features = [];
+                let offset = 0;
 
-                if (!data.features || data.features.length === 0) {
+                for (let page = 0; page < maxPages; page++) {
+                    const params = `?where=${encodeURIComponent(dateFilter)}&outFields=fecha_lectura,${campo}&orderByFields=fecha_lectura+ASC&resultRecordCount=${pageSize}&resultOffset=${offset}&f=pjson`;
+                    const response = await fetch(ARCGIS_URL + params);
+                    const data = await response.json();
+
+                    if (myToken !== historyRequestToken) return; // descartar respuesta obsoleta
+
+                    if (!data.features || data.features.length === 0) break;
+                    features = features.concat(data.features);
+
+                    if (!data.exceededTransferLimit) break;
+                    offset += data.features.length;
+                }
+
+                if (features.length === 0) {
                     historyChart.clear();
                     historyChart.setOption({
                         title: {
@@ -1094,7 +1132,6 @@
                 }
 
                 let processedData = [];
-                const features = data.features;
 
                 for (let i = 0; i < features.length; i++) {
                     const currentTimestamp = features[i].attributes.fecha_lectura;
