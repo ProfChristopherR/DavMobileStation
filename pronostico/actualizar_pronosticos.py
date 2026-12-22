@@ -84,8 +84,8 @@ def obtener_datos_actuales():
         "longitude": LONGITUD,
         "daily": ["temperature_2m_max", "temperature_2m_min", "temperature_2m_mean"],
         "timezone": "America/Santiago", # Forzamos la zona horaria en la API también
-        "past_days": 0,                 # No queremos días pasados en el resultado actual
-        "forecast_days": 7              # Pedimos 7 días para tener margen
+        "past_days": 7,                 # Últimos 7 días reales observados/reanalizados
+        "forecast_days": 1              # Solo hoy como referencia (no futuros)
     }
     
     try:
@@ -125,8 +125,11 @@ def calcular_pronostico_variable(serie_reciente, serie_historica):
     # IMPORTANTE: Convertimos hoy_chile a un datetime "naive" (sin zona horaria) 
     # para que sea compatible con los índices de tus DataFrames de pandas
     hoy = hoy_chile.replace(tzinfo=None)
-    # Tomamos los últimos 7 días como base
-    valores_dinamicos = serie_reciente.tail(7).tolist()
+    # Tomamos los últimos 7 días REALES pasados (excluyendo hoy incompleto y futuros)
+    serie_pasada = serie_reciente[serie_reciente.index < hoy].dropna()
+    if len(serie_pasada) == 0:
+        serie_pasada = serie_reciente.dropna()
+    valores_dinamicos = serie_pasada.tail(7).tolist()
     resultados = []
 
     for i in range(1, 5):
@@ -138,12 +141,14 @@ def calcular_pronostico_variable(serie_reciente, serie_historica):
             promedio_hist = serie_historica[mask].mean()
             if pd.isna(promedio_hist): 
                 promedio_hist = valores_dinamicos[-1]
-        except:
+        except Exception:
             promedio_hist = valores_dinamicos[-1]
 
         # --- PARTE 30% + 30%: Tendencia ---
-        promedio_7d = sum(valores_dinamicos[-7:]) / 7
-        promedio_3d = sum(valores_dinamicos[-3:]) / 3
+        ultimos_7 = valores_dinamicos[-7:]
+        ultimos_3 = valores_dinamicos[-3:]
+        promedio_7d = sum(ultimos_7) / len(ultimos_7)
+        promedio_3d = sum(ultimos_3) / len(ultimos_3)
         
         # Fórmula Final
         final = (0.40 * promedio_hist) + (0.30 * promedio_7d) + (0.30 * promedio_3d)
@@ -158,6 +163,7 @@ def calcular_pronostico_variable(serie_reciente, serie_historica):
 
 def generar_pronosticos_completos(df_reciente, df_historico):
     print("DEBUG: Calculando pronósticos para TAvg, TMax y TMin...")
+    tz_chile = pytz.timezone('America/Santiago')
     pronosticos_por_dia = {}
     
     for var in ['tavg', 'tmax', 'tmin']:
@@ -165,8 +171,10 @@ def generar_pronosticos_completos(df_reciente, df_historico):
         for res in resultados_var:
             fecha_str = res['fecha_dt'].strftime('%Y-%m-%d')
             if fecha_str not in pronosticos_por_dia:
+                # 12:00 hora Chile evita que el cambio UTC/local corra el dia en el dashboard
+                fecha_cl = tz_chile.localize(res['fecha_dt'].replace(hour=12, minute=0, second=0, microsecond=0))
                 pronosticos_por_dia[fecha_str] = {
-                    'fecha_agol': int(res['fecha_dt'].timestamp() * 1000),
+                    'fecha_agol': int(fecha_cl.astimezone(pytz.UTC).timestamp() * 1000),
                     'fecha_texto': res['fecha_dt'].date()
                 }
             pronosticos_por_dia[fecha_str][var] = res['valor']
